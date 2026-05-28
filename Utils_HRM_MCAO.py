@@ -296,13 +296,14 @@ def nm2mas(wfe_nm, parser: ConfigParser):
 
     Inverse of: mas2nm(wfe_mas, simul) = wfe_mas * D * 1.21
     """
+    fact = 2*np.sqrt(2*np.log(2))
     D = _read_telescope_diameter(parser)
     if D is None:
         raise ValueError(
             "Could not convert margin from nm to mas: telescope diameter not found "
             "in the INI telescope section. Expected TelescopeDiameter, Diameter, or D."
         )
-    return float(wfe_nm) / (D * 1.21)
+    return fact * float(wfe_nm) / (D * 1.21)
 
 def margin_nm_to_mas(margin_nm, parser):
     if margin_nm is None:
