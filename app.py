@@ -473,9 +473,23 @@ app.layout = html.Div(
                                 {"label": "Best", "value": "best"},
                                 {"label": "Median", "value": "median"},
                                 {"label": "Worst", "value": "worst"},
+                                {"label": "Custom", "value": "custom"},
                             ],
                             value="median",
                             inline=True,
+                        ),
+                        html.Div(
+                            id="atmo_profile_container",
+                            style={"display": "none"},
+                            children=[
+                                html.Label("Atmosphere profile", style=LABEL),
+                                dcc.Dropdown(
+                                    id="atmo_profile",
+                                    options=[{"label": q, "value": q} for q in ["Q1", "Q2", "Q3", "Q4", "Median"]],
+                                    value="Median",
+                                    clearable=False,
+                                ),
+                            ],
                         ),
                     ],
                     style=BOX,
@@ -772,15 +786,26 @@ app.layout = html.Div(
 print("[STARTUP] app.layout created", flush=True)
 
 @app.callback(
-    Output("preset_summary", "children"),
+    Output("atmo_profile_container", "style"),
     Input("preset", "value"),
 )
-def update_preset_summary(preset_name):
+def toggle_atmo_profile(preset):
+    if preset == "custom":
+        return {"display": "block", "marginTop": "10px"}
+    return {"display": "none"}
+
+@app.callback(
+    Output("preset_summary", "children"),
+    Input("preset", "value"),
+    Input("atmo_profile", "value"),
+)
+def update_preset_summary(preset_name, atmo_profile):
     p = PRESETS[preset_name]
+    qno = atmo_profile if preset_name == "custom" and atmo_profile else p["qno_txt"]
     return section_card(
         "Preset summary",
         [
-            info_row("Atmosphere profile", p["qno_txt"]),
+            info_row("Atmosphere profile", qno),
             info_row("Guide-star distance(s) [arcsec]", p["ngs_Zenith"]),
             info_row("Guide-star angle(s) [deg]", p["ngs_Azimuth"]),
             info_row("NGS magnitudes (H)", p["mag_lo"]),
@@ -933,6 +958,7 @@ def toggle_blur_sections(use_blur, blur_mode, use_margin):
     Input("generate_ini_button", "n_clicks"),
     Input("run_button", "n_clicks"),
     State("preset", "value"),
+    State("atmo_profile", "value"),
     # State("src_zenith", "value"),
     # State("src_azimuth", "value"),
     State("wvl_sci", "value"),
@@ -961,6 +987,7 @@ def handle_actions(
     n_generate,
     n_run,
     preset,
+    atmo_profile,
     # src_zenith,
     # src_azimuth,
     wvl_sci,
@@ -996,6 +1023,7 @@ def handle_actions(
 
         ini_info = build_ini_only(
             preset_name=preset,
+            atmo_profile=atmo_profile,
             src_Zenith=DEFAULT_SRC_ZENITH,
             src_Azimuth=DEFAULT_SRC_AZIMUTH,
             # src_Zenith=parse_float_list(src_zenith, "src_Zenith"),

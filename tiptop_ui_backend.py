@@ -61,7 +61,17 @@ PRESETS = {
         "mag_lo": [17.5, 20],
         "mag_focus": [19.5, 21.5],
     },
+    "custom": {
+        "label": "Custom",
+        "qno_txt": "Median",  # default, overridden by the user's atmosphere choice
+        "ngs_Zenith": [60, 60],
+        "ngs_Azimuth": [49, -49],
+        "mag_lo": [17.5, 20],
+        "mag_focus": [19.5, 21.5],
+    },
 }
+
+ATMO_PROFILES = ["Q1", "Q2", "Q3", "Q4", "Median"]
 
 def get_blur_family_options():
     return [
@@ -78,6 +88,7 @@ def _normalize_energy_mode(energy_mode: str) -> str:
 
 def build_ini_only(
     preset_name="median",
+    atmo_profile=None,
     src_Zenith=[0],
     src_Azimuth=[0],
     wvl_sci=2.2,
@@ -112,6 +123,11 @@ def build_ini_only(
     preset_label = cfg["label"]
 
     qno_txt = cfg["qno_txt"]
+    if preset_key == "custom" and atmo_profile:
+        if atmo_profile not in ATMO_PROFILES:
+            raise ValueError(f"Unknown atmosphere profile: {atmo_profile}")
+        qno_txt = atmo_profile
+        preset_label = f"Custom_{atmo_profile}"
     ngs_Zenith = cfg["ngs_Zenith"]
     ngs_Azimuth = cfg["ngs_Azimuth"]
     mag_lo = cfg["mag_lo"]
